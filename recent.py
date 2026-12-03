@@ -3405,7 +3405,9 @@ def main(argv=None):
         else:
             raw = argv[i].strip("\"'")
             if folder is None and not argv[i].startswith("-"):
-                print(f"Bite: there's no folder at {raw}. Check the path, or drag the folder into this window to type it.")
+                sub = difflib.get_close_matches(raw, ["live", "ask", "mcp"], n=1)
+                said = f" Did you mean bite {sub[0]}?" if sub else ""
+                print(f"Bite: there's no folder at {raw}.{said} Check the path, or drag the folder into this window to type it.")
                 return 2
             close = difflib.get_close_matches(argv[i], sorted(FLAGS | set(VALUED)), n=1)
             hint = f" Did you mean {close[0]}?" if close else ""

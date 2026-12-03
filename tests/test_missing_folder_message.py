@@ -35,3 +35,22 @@ def test_a_close_flag_typo_suggests_the_right_option(tmp_path):
     out = p.stdout + p.stderr
     assert p.returncode == 2, out
     assert "Bite: unknown option '--frees'. Did you mean --free? Run bite --help for the options." in out, out
+
+
+def _bite(tmp_path, word):
+    p = subprocess.run([sys.executable, RECENT, word], cwd=tmp_path, capture_output=True, text=True, timeout=300)
+    return p.returncode, p.stdout + p.stderr
+
+
+def test_a_mistyped_subcommand_names_the_right_one(tmp_path):
+    for typo, right in (("liv", "live"), ("lvie", "live"), ("aks", "ask")):
+        rc, out = _bite(tmp_path, typo)
+        assert rc == 2, out
+        assert f"Bite: there's no folder at {typo}. Did you mean bite {right}?" in out, out
+
+
+def test_a_missing_folder_far_from_a_subcommand_is_unchanged(tmp_path):
+    rc, out = _bite(tmp_path, "no/such/folder")
+    assert rc == 2, out
+    assert "Bite: there's no folder at no/such/folder. Check the path, or drag the folder into this window to type it." in out, out
+    assert "Did you mean" not in out, out
