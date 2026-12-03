@@ -37,3 +37,23 @@ def test_a_repo_with_a_commit_keeps_its_wording(tmp_path):
     out = (lambda p: p.stdout + p.stderr)(_free(tmp_path))
     assert "changed code in all 1 commit." in out, out
     assert "no commits yet" not in out, out
+
+
+def test_no_commits_yet_beats_a_missing_test_command(tmp_path):
+    """git init in an empty folder has no project files and no test command; that is not an error yet."""
+    _git(tmp_path, "init", "-q")
+    p = _free(tmp_path)
+    out = p.stdout + p.stderr
+    assert p.returncode == 0, out
+    assert "this repository has no commits yet" in out, out
+    assert "no test command found" not in out, out
+
+
+def test_no_commits_yet_beats_a_missing_test_runner(tmp_path):
+    _git(tmp_path, "init", "-q")
+    (tmp_path / ".bite.ini").write_text("[bite]\ntest_command = no-such-runner-for-bite\n", encoding="utf-8")
+    p = _free(tmp_path)
+    out = p.stdout + p.stderr
+    assert p.returncode == 0, out
+    assert "this repository has no commits yet" in out, out
+    assert "can't find" not in out, out
